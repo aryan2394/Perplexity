@@ -1,5 +1,4 @@
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
-import { ChatMistralAI } from "@langchain/mistralai"
 import { HumanMessage, SystemMessage, AIMessage, tool, createAgent } from "langchain";
 import * as z from "zod";
 import { searchInternet } from "./internet.service.js";
@@ -8,11 +7,6 @@ const geminiModel = new ChatGoogleGenerativeAI({
     model: "gemini-flash-latest",
     apiKey: process.env.GEMINI_API_KEY
 });
-
-const mistralModel = new ChatMistralAI({
-    model: "mistral-medium-latest",
-    apiKey: process.env.MISTRAL_API_KEY
-})
 
 const searchInternetTool = tool(
     searchInternet,
@@ -26,7 +20,7 @@ const searchInternetTool = tool(
 )
 
 const agent = createAgent({
-    model: mistralModel,
+    model: geminiModel,
     tools: [ searchInternetTool ],
 })
 
@@ -57,7 +51,7 @@ export async function generateResponse(messages) {
 
 export async function generateChatTitle(message) {
 
-    const response = await mistralModel.invoke([
+    const response = await geminiModel.invoke([
         new SystemMessage(`
             You are a helpful assistant that generates concise and descriptive titles for chat conversations.
             
@@ -69,7 +63,7 @@ export async function generateChatTitle(message) {
             `)
     ])
 
-    return response.text;
+    return response.content || response.text;
 
 }
 
