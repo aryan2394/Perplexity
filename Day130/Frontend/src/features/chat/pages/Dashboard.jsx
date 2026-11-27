@@ -13,6 +13,8 @@ const Dashboard = () => {
   const [ chatInput, setChatInput ] = useState('')
   const chats = useSelector((state) => state.chat.chats)
   const currentChatId = useSelector((state) => state.chat.currentChatId)
+  const isLoading = useSelector((state) => state.chat.isLoading)
+  const error = useSelector((state) => state.chat.error)
 
   useEffect(() => {
     chat.initializeSocketConnection()
@@ -97,9 +99,9 @@ const Dashboard = () => {
         <section className='relative max-w-3/5 mx-auto flex h-full min-w-0 flex-1 flex-col gap-4'>
 
           <div className='messages flex-1 space-y-3 overflow-y-auto pr-1 pb-30'>
-            {chats[ currentChatId ]?.messages.map((message) => (
+            {chats[ currentChatId ]?.messages.map((message, index) => (
               <div
-                key={message.id}
+                key={message.id || index}
                 className={`max-w-[82%] w-fit rounded-2xl px-4 py-3 text-sm md:text-base ${message.role === 'user'
                     ? 'ml-auto rounded-br-none bg-white/12 text-white'
                     : 'mr-auto border-none text-white/90'
@@ -123,6 +125,16 @@ const Dashboard = () => {
                 )}
               </div>
             ))}
+            {isLoading && (
+              <div className='mr-auto w-fit rounded-2xl px-4 py-3 text-sm text-white/60 md:text-base'>
+                Thinking...
+              </div>
+            )}
+            {error && (
+              <div className='mr-auto w-fit rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300'>
+                {error}
+              </div>
+            )}
           </div>
 
           <footer className='rounded-3xl w-full absolute bottom-2 border border-white/60 bg-[#080b12] p-4 md:p-5'>
@@ -136,10 +148,10 @@ const Dashboard = () => {
               />
               <button
                 type='submit'
-                disabled={!chatInput.trim()}
+                disabled={!chatInput.trim() || isLoading}
                 className='rounded-2xl border border-white/60 px-6 py-3 text-lg font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50'
               >
-                Send
+                {isLoading ? 'Sending...' : 'Send'}
               </button>
             </form>
           </footer>

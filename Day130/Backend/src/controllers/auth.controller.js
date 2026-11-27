@@ -41,6 +41,16 @@ export async function register(req, res) {
 
 }
 
+function getCookieOptions() {
+    const isCrossOrigin = Boolean(process.env.CLIENT_URL);
+    const isSecure = process.env.NODE_ENV === "production" || isCrossOrigin;
+    return {
+        httpOnly: true,
+        secure: isSecure,
+        sameSite: isCrossOrigin ? "none" : "lax",
+    };
+}
+
 /**
  * @desc Login user and return JWT token
  * @route POST /api/auth/login
@@ -75,7 +85,10 @@ export async function login(req, res) {
         username: user.username,
     }, process.env.JWT_SECRET, { expiresIn: '7d' })
 
-    res.cookie("token", token)
+    res.cookie("token", token, {
+        ...getCookieOptions(),
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+    })
 
     res.status(200).json({
         message: "Login successful",
@@ -124,11 +137,7 @@ export async function getMe(req, res) {
 export async function logout(req, res) {
     const token = req.cookies.token; 
     
-    res.clearCookie("token", {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict'
-    });
+    res.clearCookie("token", getCookieOptions());
 
     if (token) {
         try {
